@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediBook — Hospital Appointment System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <div class="brandmark">
+      <span class="pulse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg>
+      </span>
+      MediBook
+    </div>
+    <div class="auth-quote">
+      Book your visit in minutes.<br>
+      Care that <span>runs on time.</span>
+    </div>
+    <div class="auth-stats">
+      <div><strong>4</strong><span>Specialists</span></div>
+      <div><strong>24/7</strong><span>Booking</span></div>
+      <div><strong>0</strong><span>Paperwork</span></div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card fade-in">
+      <div class="brandmark" style="display:none" id="mobileBrand">MediBook</div>
+      <h1 id="cardTitle">Welcome back</h1>
+      <p class="sub" id="cardSub">Log in to manage your appointments.</p>
+
+      <div class="tabs">
+        <button type="button" class="active" data-mode="patient" onclick="setMode('patient')">Patient Login</button>
+        <button type="button" data-mode="admin" onclick="setMode('admin')">Admin Login</button>
+      </div>
+
+      <div class="error-msg" id="errMsg"></div>
+      <div class="success-msg" id="okMsg"></div>
+
+      <!-- Patient login form -->
+      <form id="patientLoginForm">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="pl_email" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="pl_password" required placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" type="submit">Log In</button>
+      </form>
+
+      <!-- Admin login form -->
+      <form id="adminLoginForm" style="display:none">
+        <div class="field">
+          <label>Admin Username</label>
+          <input type="text" id="al_user" required placeholder="admin">
+        </div>
+        <div class="field">
+          <label>Admin Password</label>
+          <input type="password" id="al_pass" required placeholder="••••••••">
+        </div>
+        <button class="btn btn-coral" type="submit">Log In as Admin</button>
+        <p style="font-size:0.78rem;color:var(--teal-700);margin-top:12px;text-align:center">
+          Demo credentials: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+      </form>
+
+      <p class="admin-toggle-link" id="registerLink">
+        New here? <a onclick="showRegister()">Create a patient account</a>
+      </p>
+    </div>
+  </main>
+</div>
+
+<!-- Register modal -->
+<div class="modal-backdrop" id="regBackdrop">
+  <div class="modal">
+    <h2>Create your account</h2>
+    <div class="error-msg" id="regErr"></div>
+    <form id="registerForm">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="r_name" required placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="r_email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" id="r_phone" required placeholder="10-digit number">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="r_password" required placeholder="Choose a password" minlength="4">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="hideRegister()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Register</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+  // If already logged in, bounce straight to the right dashboard
+  (function(){
+    const s = DB.getSession();
+    if (s && s.role === 'patient') window.location.href = 'patient.html';
+    if (s && s.role === 'admin') window.location.href = 'admin.html';
+  })();
+
+  function setMode(mode) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.getElementById('patientLoginForm').style.display = mode === 'patient' ? 'block' : 'none';
+    document.getElementById('adminLoginForm').style.display = mode === 'admin' ? 'block' : 'none';
+    document.getElementById('registerLink').style.display = mode === 'patient' ? 'block' : 'none';
+    document.getElementById('cardTitle').textContent = mode === 'patient' ? 'Welcome back' : 'Staff access';
+    document.getElementById('cardSub').textContent = mode === 'patient'
+      ? 'Log in to manage your appointments.'
+      : 'Restricted to hospital administrators.';
+    clearMsgs();
+  }
+
+  function clearMsgs() {
+    document.getElementById('errMsg').classList.remove('show');
+    document.getElementById('okMsg').classList.remove('show');
+  }
+
+  function showErr(msg) {
+    const e = document.getElementById('errMsg');
+    e.textContent = msg;
+    e.classList.add('show');
+    document.getElementById('okMsg').classList.remove('show');
+  }
+
+  document.getElementById('patientLoginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const email = document.getElementById('pl_email').value.trim();
+    const password = document.getElementById('pl_password').value;
+    const patient = DB.findPatientByEmail(email);
+    if (!patient || patient.password !== password) {
+      showErr('Invalid email or password.');
+      return;
+    }
+    DB.setSession({ role: 'patient', id: patient.id });
+    window.location.href = 'patient.html';
+  });
+
+  document.getElementById('adminLoginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const u = document.getElementById('al_user').value.trim();
+    const p = document.getElementById('al_pass').value;
+    if (u === DB.ADMIN.username && p === DB.ADMIN.password) {
+      DB.setSession({ role: 'admin', id: 'admin' });
+      window.location.href = 'admin.html';
+    } else {
+      showErr('Invalid admin credentials.');
+    }
+  });
+
+  function showRegister() {
+    document.getElementById('regBackdrop').classList.add('show');
+    document.getElementById('regErr').classList.remove('show');
+  }
+  function hideRegister() {
+    document.getElementById('regBackdrop').classList.remove('show');
+    document.getElementById('registerForm').reset();
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('r_name').value.trim();
+    const email = document.getElementById('r_email').value.trim();
+    const phone = document.getElementById('r_phone').value.trim();
+    const password = document.getElementById('r_password').value;
+
+    const result = DB.registerPatient({ name, email, phone, password });
+    if (!result.ok) {
+      const err = document.getElementById('regErr');
+      err.textContent = result.error;
+      err.classList.add('show');
+      return;
+    }
+    hideRegister();
+    setMode('patient');
+    document.getElementById('okMsg').textContent = 'Account created! Please log in.';
+    document.getElementById('okMsg').classList.add('show');
+    document.getElementById('pl_email').value = email;
+  });
+</script>
+</body>
+</html>

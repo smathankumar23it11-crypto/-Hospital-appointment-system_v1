@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — MediBook</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brandmark">
+      <span class="pulse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg>
+      </span>
+      MediBook <span style="color:var(--coral);font-size:0.9rem;font-weight:700;margin-left:4px">ADMIN</span>
+    </div>
+    <div class="who">
+      <div class="meta" style="text-align:right">
+        <strong>Administrator</strong>
+        <small>Full access</small>
+      </div>
+      <div class="avatar" style="background:var(--coral);color:#fff">A</div>
+      <button class="btn btn-ghost btn-small" onclick="logout()">Log Out</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1>Admin Console</h1>
+        <p>Manage doctors, appointments, and patients from one place.</p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="card stat-card"><div class="num" id="statDoctors">0</div><div class="lbl">Doctors</div></div>
+      <div class="card stat-card"><div class="num" id="statPatients">0</div><div class="lbl">Patients</div></div>
+      <div class="card stat-card"><div class="num" id="statPendingA">0</div><div class="lbl">Pending Requests</div></div>
+      <div class="card stat-card"><div class="num" id="statTotalA">0</div><div class="lbl">Total Appointments</div></div>
+    </div>
+
+    <div class="tab-nav">
+      <button class="active" data-tab="appts" onclick="switchAdminTab('appts')">Appointments</button>
+      <button data-tab="doctors" onclick="switchAdminTab('doctors')">Doctors</button>
+      <button data-tab="patients" onclick="switchAdminTab('patients')">Patients</button>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <section id="admtab-appts">
+      <div class="card">
+        <div id="allApptsWrap"></div>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section id="admtab-doctors" style="display:none">
+      <div class="page-head" style="margin-bottom:16px">
+        <div><div class="section-title">Doctors</div><div class="section-sub" style="margin-bottom:0">Add, edit, or remove specialists.</div></div>
+        <button class="btn btn-coral" onclick="openDoctorModal()">+ Add Doctor</button>
+      </div>
+      <div class="card">
+        <div id="doctorsWrap"></div>
+      </div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section id="admtab-patients" style="display:none">
+      <div class="card">
+        <div id="patientsWrap"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Doctor add/edit modal -->
+<div class="modal-backdrop" id="doctorBackdrop">
+  <div class="modal">
+    <h2 id="doctorModalTitle">Add Doctor</h2>
+    <div class="error-msg" id="doctorErr"></div>
+    <form id="doctorForm">
+      <input type="hidden" id="d_id">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="d_name" required placeholder="Dr. Jane Doe">
+      </div>
+      <div class="field">
+        <label>Specialization</label>
+        <input type="text" id="d_spec" required placeholder="e.g. Cardiology">
+      </div>
+      <div class="field">
+        <label>Available Days</label>
+        <div id="dayCheckboxes" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </div>
+      <div class="field">
+        <label>Time Slots (comma-separated, 24h)</label>
+        <input type="text" id="d_slots" required placeholder="09:00, 09:30, 10:00">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeDoctorModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Doctor</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Generic confirm modal (delete doctor / cancel appt) -->
+<div class="modal-backdrop" id="confirmBackdrop">
+  <div class="modal">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p style="color:var(--teal-700);font-size:0.9rem" id="confirmBody"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmActionBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

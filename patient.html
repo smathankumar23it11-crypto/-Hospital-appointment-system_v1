@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Dashboard — MediBook</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brandmark">
+      <span class="pulse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg>
+      </span>
+      MediBook
+    </div>
+    <div class="who">
+      <div class="meta" style="text-align:right">
+        <strong id="patientName">—</strong>
+        <small>Patient</small>
+      </div>
+      <div class="avatar" id="patientAvatar">?</div>
+      <button class="btn btn-ghost btn-small" onclick="logout()">Log Out</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1>Hello, <span id="firstName">there</span> 👋</h1>
+        <p>Book a new appointment or manage your upcoming visits.</p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="card stat-card">
+        <div class="num" id="statUpcoming">0</div>
+        <div class="lbl">Upcoming</div>
+      </div>
+      <div class="card stat-card">
+        <div class="num" id="statPending">0</div>
+        <div class="lbl">Pending Approval</div>
+      </div>
+      <div class="card stat-card">
+        <div class="num" id="statConfirmed">0</div>
+        <div class="lbl">Confirmed</div>
+      </div>
+      <div class="card stat-card">
+        <div class="num" id="statTotal">0</div>
+        <div class="lbl">Total Visits</div>
+      </div>
+    </div>
+
+    <div class="tab-nav">
+      <button class="active" data-tab="book" onclick="switchTab('book')">Book Appointment</button>
+      <button data-tab="mine" onclick="switchTab('mine')">My Appointments</button>
+    </div>
+
+    <!-- BOOK TAB -->
+    <section id="tab-book">
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div class="section-title">Choose a doctor</div>
+          <div class="section-sub">Select a specialist to see availability.</div>
+          <div class="doctor-list" id="doctorList"></div>
+        </div>
+
+        <div class="card card-pad" id="bookingPanel">
+          <div class="section-title">Availability</div>
+          <div class="section-sub" id="bookingSub">Pick a doctor first.</div>
+          <div id="bookingBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINE TAB -->
+    <section id="tab-mine" style="display:none">
+      <div class="card">
+        <div id="myApptsWrap"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Cancel confirm modal -->
+<div class="modal-backdrop" id="cancelBackdrop">
+  <div class="modal">
+    <h2>Cancel this appointment?</h2>
+    <p style="color:var(--teal-700);font-size:0.9rem">This can't be undone. You'll need to book again if you change your mind.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCancelModal()">Keep it</button>
+      <button class="btn btn-danger" id="confirmCancelBtn">Cancel Appointment</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/patient.js"></script>
+</body>
+</html>
